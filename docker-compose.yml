@@ -1,0 +1,76 @@
+version: "3.8"
+
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: rpa-backend
+    env_file:
+      - .env
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APP_ENV=prod
+      - APP_ENV_MODE=COMPANY
+      # DB 접속: host.docker.internal 사용 → pg_hba.conf 도커 대역 허용 필요
+      # 172.20.10.158 직접 접속도 폴백으로 지원 (database.py 폴백 체인)
+      - DATABASE_URL_PROD=postgresql://st1:rhksflwk1@host.docker.internal:5432/basic
+      - DATABASE_URL_LOCAL=${DATABASE_URL_LOCAL:-postgresql://postgres:postgre147@localhost:5432/basic}
+      - SECRET_KEY=${SECRET_KEY:-change-me-to-a-random-string}
+      - CORS_ORIGINS=${CORS_ORIGINS:-https://172.20.10.158,http://172.20.10.158,http://172.20.10.158:80}
+      - BROWSER_HEADLESS=${BROWSER_HEADLESS:-false}
+      - BROWSER_MODE=${BROWSER_MODE:-cdp}
+      - DISPLAY=:99
+      # ── LLM (AI Agent) ── 배포 시 회사 LLM (gemma) 사용
+      - LLM_MODE=INTERNAL
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GROQ_MODEL=${GROQ_MODEL:-llama-3.3-70b-versatile}
+      - INTERNAL_LLM_URL=${INTERNAL_LLM_URL:-http://222.103.88.219:11434}
+      - INTERNAL_LLM_MODEL=gemma3:27b
+      # ── Agent 실행 설정 ──
+      - AGENT_MAX_EXECUTION_SECONDS=${AGENT_MAX_EXECUTION_SECONDS:-600}
+      - AGENT_POLL_INTERVAL_SECONDS=${AGENT_POLL_INTERVAL_SECONDS:-1.0}
+      # ── SMTP ──
+      - SMTP_HOST=${SMTP_HOST:-smtp.naver.com}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_USE_TLS=${SMTP_USE_TLS:-true}
+      # ── 실시간 스크린샷 모니터링 ──
+      - ENABLE_STEP_SCREENSHOTS=${ENABLE_STEP_SCREENSHOTS:-true}
+    ports:
+      - "8000:8000"
+      - "6080:6080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - rpa-output:/app/output
+      - rpa-uploads:/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # nginx 프록시 사용 → 빈 문자열이면 같은 호스트(상대경로)로 요청
+        VITE_API_URL: ""
+    container_name: rpa-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /opt/rpa-project/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  rpa-output:
+  rpa-uploads:

@@ -1,0 +1,75 @@
+# RPA Lite Edition - Git 제외 파일 목록
+
+# Python 캐시
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 가상 환경
+venv/
+ENV/
+env/
+.venv
+
+# IDE 설정
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 데이터베이스
+*.db
+*.sqlite3
+
+# 환경 변수 (보안 정보 포함)
+.env
+.env.local
+.env.backup
+
+# Alembic 버전 파일은 포함하되, __pycache__만 제외
+alembic/__pycache__/
+
+# 로그 파일
+*.log
+
+# OS 관련
+.DS_Store
+Thumbs.db
+
+# 테스트 커버리지
+.coverage
+htmlcov/
+
+# 빌드 산출물
+dist/
+build/
+*.egg-info/
+
+# 실행 결과물
+backend/output/
+output/
+
+# 브라우저 프로필 (CDP)
+chrome_cdp_profiles/
+
+# 테스트 파이프라인 결과물
+test_pipeline_output/
+test_pipeline_profile/
+
+# 로그 파일
+logs/
+
+# 개인 폴더 (프로젝트 무관)
+Downloads/
+OSS_Budget/
+OSS_Calc/
+nul
+frontend/nul
+nul 
+frontend/nul 
+"venv/" 
+"venv/" 
+".env" 
+"__pycache__/" 
